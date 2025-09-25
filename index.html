@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Hacker Simulator — مزحة</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;700&display=swap');
+  :root{--bg:#0b1220;--green:#39ff14;--muted:#8aa}
+  body{margin:0;background:linear-gradient(180deg,#02040a,#071026);color:var(--green);font-family:'Source Code Pro', monospace}
+  .wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+  .screen{width:900px;max-width:96%;background:#000000aa;border:1px solid rgba(57,255,20,0.08);box-shadow:0 20px 60px #000000aa;border-radius:8px;overflow:hidden}
+  .header{display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(255,255,255,0.02)}
+  .dots{display:flex;gap:6px}
+  .dot{width:12px;height:12px;border-radius:50%}
+  .dot.red{background:#ff5f56}
+  .dot.yellow{background:#ffbd2e}
+  .dot.green{background:#27c93f}
+  .terminal{padding:18px;min-height:360px;white-space:pre-wrap;line-height:1.45;font-size:15px}
+  .fake-input{display:flex;gap:8px;align-items:center;margin-top:12px;padding:12px;border-top:1px dashed rgba(57,255,20,0.06)}
+  .btn{background:transparent;border:1px solid rgba(57,255,20,0.12);padding:8px 12px;border-radius:6px;color:var(--green);cursor:pointer}
+  .notice{color:var(--muted);font-size:13px;padding:12px 18px;background:rgba(255,255,255,0.01)}
+  .big{font-size:1.05rem;font-weight:700}
+  .danger{color:salmon}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="screen" role="region" aria-label="محاكاة هاكر">
+      <div class="header">
+        <div class="dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div>
+        <div style="margin-left:8px;font-weight:700">HACK-SIM • محاكاة للمزاح</div>
+      </div>
+
+      <div class="terminal" id="term">
+<big class="big">[SYSTEM NOTICE] — THIS IS A HARMLess SIMULATION</big>
+
+تحميل وحدات... OK
+جاري فحص الشبكة... OK
+اكتشاف ثغرات رمزية... OK
+
+> بدء تسلسل المحاكاة...
+</div>
+
+      <div class="fake-input">
+        <button class="btn" id="startBtn">ابدأ المحاكاة</button>
+        <button class="btn" id="panicBtn">زر "ابقَ هادئ" (إيقاف فوري)</button>
+        <div style="flex:1"></div>
+        <div style="font-size:13px;color:var(--muted)">ملاحظة: الصفحة مجرد مزحة، لا تقوم بأي اختراق حقيقي.</div>
+      </div>
+
+      <div class="notice" id="notice">
+        إذا ضاق صدرك — اضغط "ابقَ هادئ" لإيقاف كل الأنيميشن فوراً.
+      </div>
+    </div>
+  </div>
+
+<script>
+const term = document.getElementById('term');
+const startBtn = document.getElementById('startBtn');
+const panicBtn = document.getElementById('panicBtn');
+let running = false;
+let timers = [];
+
+function appendLine(text, cls) {
+  term.innerHTML += '\n' + (cls ? `<span class="${cls}">`+text+'</span>' : text);
+  term.scrollTop = term.scrollHeight;
+}
+
+function randDelay(min=200, max=900){ return Math.floor(Math.random()*(max-min)+min) }
+
+function startSimulation(){
+  if(running) return;
+  running = true;
+  term.innerHTML += '\n\n[SIM] تسلسل المحاكاة مفعّل — استعد للعرض\n';
+  // fake steps
+  const steps = [
+    'استرجاع معلومات النظام...',
+    'تجاوز مصادقة وهمية...',
+    'جمع سجلات...',
+    'تشفير ملفات (محاكاة) — نسبة: 0%',
+    'تحميل مفاتيح مزيفة...',
+    'إنشاء رسالة فدية وهمية...'
+  ];
+  let percent = 0;
+  // schedule steps
+  steps.forEach((s,i)=>{
+    const t = setTimeout(()=>{
+      appendLine('> ' + s);
+    }, 800 + i*900);
+    timers.push(t);
+  });
+
+  // animate fake percentage increasing
+  function increase(){
+    if(!running) return;
+    percent += Math.floor(Math.random()*8)+3;
+    if(percent>99) percent = 99 + Math.floor(Math.random()*1);
+    appendLine('> تشفير ملفات (محاكاة) — نسبة: ' + Math.min(percent,100) + '%');
+    const t = setTimeout(increase, randDelay(600,1200));
+    timers.push(t);
+  }
+  increase();
+
+  // final scary banner (but harmless)
+  const finalT = setTimeout(()=>{
+    if(!running) return;
+    appendLine('\n=== تنبيه أمني — محتوى هذه الصفحة مزحة فقط ===','danger');
+    appendLine('لإظهار مفاجأة: اضغط "إرسال رسالة" لإظهار رسالة صديقك... (مجرّد تظاهر)');
+    appendLine('\n[TIP] اضغط "ابقَ هادئ" لإيقاف المحاكاة وإخفاء الرسائل.');
+  }, 7000);
+  timers.push(finalT);
+}
+
+function stopSimulation(){
+  running = false;
+  // clear timers
+  timers.forEach(t => clearTimeout(t));
+  timers = [];
+  appendLine('\n[SIM] المحاكاة أُوقِفت.');
+  // gentle cleanup: reset to initial small content after a short pause
+  setTimeout(()=> {
+    term.innerHTML = `[SYSTEM NOTICE] — THIS IS A HARMLess SIMULATION
+
+تحميل وحدات... OK
+جاري فحص الشبكة... OK
+اكتشاف ثغرات رمزية... OK
+
+> المحاكاة متوقفة. اضغط "ابدأ المحاكاة" لإعادة تشغيل.`;
+  },450);
+}
+
+startBtn.addEventListener('click', () => {
+  startSimulation();
+});
+
+panicBtn.addEventListener('click', () => {
+  stopSimulation();
+  // optional: show a playful message overlay (no data sent anywhere)
+  alert('تم إيقاف المحاكاة — تَهدّى 😅');
+});
+</script>
+</body>
+</html>
